@@ -353,7 +353,10 @@ public class ClickGui extends Screen {
     }
 
     /** Перетащенный файл: звук и картинка идут в открытую функцию, профиль добавляется в список. */
-    @Override public void onFilesDropped(List<java.nio.file.Path> paths) {
+    /** Старое имя того же метода (Minecraft 1.21.3 и раньше). */
+    public void filesDragged(List<java.nio.file.Path> paths) { onFilesDropped(paths); }
+
+    public void onFilesDropped(List<java.nio.file.Path> paths) {
         String msg = "Сначала открой настройки функции со звуком или картинкой, потом перетащи файл";
         try {
             for (var p : paths) {

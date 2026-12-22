@@ -25,13 +25,13 @@ public class ItemEntityRendererMixin {
 
     @WrapOperation(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;translate(FFF)V"))
     private void lumen$low(MatrixStack m, float x, float y, float z, Operation<Void> op, @Local(argsOnly = true) ItemEntityRenderState s) {
-        op.call(m, x, ((GroundItem) s).lumen$ground() ? s.itemRenderState.hasDepth() ? .125f : .03f : y, z);
+        op.call(m, x, ((GroundItem) s).lumen$ground() ? dev.lumen.compat.V.itemHasDepth(s) ? .125f : .03f : y, z);
     }
 
     @WrapOperation(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;multiply(Lorg/joml/Quaternionf;)V"))
     private void lumen$flat(MatrixStack m, Quaternionf q, Operation<Void> op, @Local(argsOnly = true) ItemEntityRenderState s) {
         if (!((GroundItem) s).lumen$ground()) { op.call(m, q); return; }
         op.call(m, RotationAxis.POSITIVE_Y.rotation(s.uniqueOffset * 3));
-        if (!s.itemRenderState.hasDepth()) op.call(m, RotationAxis.POSITIVE_X.rotationDegrees(90));
+        if (!dev.lumen.compat.V.itemHasDepth(s)) op.call(m, RotationAxis.POSITIVE_X.rotationDegrees(90));
     }
 }

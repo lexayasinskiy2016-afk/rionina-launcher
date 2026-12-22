@@ -29,6 +29,14 @@ public class Lumen implements ClientModInitializer {
     private static long lastHud;
 
     @Override public void onInitializeClient() {
+        // Проверка в CI (-Dlumen.audit=true): применяем все миксины, ждём пару секунд главного меню и выходим.
+        if (Boolean.getBoolean("lumen.audit")) ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
+            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+            new Thread(() -> {
+                try { Thread.sleep(8000); } catch (InterruptedException ignored) {}
+                mc.execute(() -> { LOG.info("LUMEN AUDIT OK"); mc.scheduleStop(); });
+            }, "Lumen audit").start();
+        });
         Config.load();
         Waypoints.load();
         Friends.load();

@@ -20,7 +20,18 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build --no-daemon -Pmc=${{ matrix.mc }}
+      - name: Сборка
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon -Pmc=${{ matrix.mc }} 2>&1 | tee build.log
+          if grep -q "Cannot find target" build.log; then echo "::error::Миксин не нашёл место в коде игры"; exit 1; fi
+      - name: Запуск игры с модом (все миксины применяются)
+        timeout-minutes: 20
+        run: |
+          sudo apt-get install -y -qq xvfb > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-daemon -Pmc=${{ matrix.mc }} -Paudit 2>&1 | tee run.log || true
+          grep -E "Mixin apply|MixinTransformerError|InvalidInjection|Exception|LUMEN AUDIT" run.log | head -40
+          grep -q "LUMEN AUDIT OK" run.log
       - uses: actions/upload-artifact@v4
         with:
           name: lumen-visuals-${{ matrix.mc }}
