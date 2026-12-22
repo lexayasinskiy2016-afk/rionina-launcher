@@ -163,6 +163,7 @@ contextBridge.exposeInMainWorld('rionina', {
   lumen: {
     status: () => call('lumen:status'),
     install: () => call('lumen:install'),
+    auto: (on) => call('lumen:auto', on),
   },
   clans: {
     list: () => call('clans:list'),
@@ -184,6 +185,7 @@ contextBridge.exposeInMainWorld('rionina', {
   onUpdateProgress: on('update:progress'),
   onShot: on('shots:new'),
   onHosting: on('friends:hosting'),
+  onLumenAdded: on('lumen:added'),
   onBedrockProgress: on('bedrock:progress'),
   onBedrockState: on('bedrock:state'),
   onInstallProgress: on('install:progress'),

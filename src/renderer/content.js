@@ -228,7 +228,13 @@ async function renderLumen() {
   const s = await R.lumen.status().catch(() => null);
   b.textContent = s?.installed ? '▶ Играть с Lumen' : 'Установить';
   b.dataset.ver = s?.versionId || '';
+  if (s) $('#lumenAuto').checked = s.auto;
 }
+$('#lumenAuto').addEventListener('change', async (e) => {
+  await R.lumen.auto(e.target.checked).catch(() => {});
+  toast(e.target.checked ? 'Lumen будет сам ставиться в сборки Fabric 1.21.4' : 'Lumen больше не ставится сам — только по кнопке', 5000);
+});
+R.onLumenAdded(() => toast('✨ В сборку добавлен Lumen Visuals — в игре меню на правый Shift', 6000));
 $('#btnLumen').addEventListener('click', async () => {
   const b = $('#btnLumen');
   if (b.dataset.ver) {

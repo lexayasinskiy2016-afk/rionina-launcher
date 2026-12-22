@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"lumen-test","version":"1","name":"Lumen Test","environment":"client","entrypoints":{"fabric-client-gametest":["dev.lumen.test.VisualTest","dev.lumen.test.MobileTest","dev.lumen.test.PvpTest","dev.lumen.test.ExtraTest","dev.lumen.test.SceneTest","dev.lumen.test.ToolsTest"]}}

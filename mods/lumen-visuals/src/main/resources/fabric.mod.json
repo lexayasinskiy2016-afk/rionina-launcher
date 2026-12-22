@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "lumen",
+  "version": "${version}",
+  "name": "Lumen Visuals",
+  "description": "Клиентские визуалы: HUD, эффекты, частицы, анимации и меню. Правый Shift открывает меню.",
+  "license": "MIT",
+  "icon": "assets/lumen/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.lumen.Lumen"] },
+  "mixins": ["lumen.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" }
+}

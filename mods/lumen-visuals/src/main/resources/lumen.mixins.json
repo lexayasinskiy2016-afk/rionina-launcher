@@ -1,0 +1,47 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.lumen.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AbstractClientPlayerEntityMixin",
+    "ArmorFeatureRendererMixin",
+    "BackgroundRendererMixin",
+    "BossBarHudMixin",
+    "CameraMixin",
+    "ChatHudMixin",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientWorldMixin",
+    "ClientWorldPropertiesMixin",
+    "EntityRendererMixin",
+    "EquipmentRendererMixin",
+    "GameRendererMixin",
+    "HandledScreenAccessor",
+    "HandledScreenMixin",
+    "HeldItemRendererMixin",
+    "InGameHudMixin",
+    "InGameOverlayRendererMixin",
+    "ItemEntityRenderStateMixin",
+    "ItemEntityRendererMixin",
+    "ItemStackMixin",
+    "LightmapTextureManagerMixin",
+    "LivingEntityMixin",
+    "MouseMixin",
+    "OverlayTextureAccessor",
+    "PlayerEntityModelMixin",
+    "PlayerEntityRendererMixin",
+    "PlayerListHudMixin",
+    "RenderPhaseMixin",
+    "RotatingCubeMapRendererMixin",
+    "SkyRenderingMixin",
+    "SplashOverlayMixin",
+    "WeatherRenderingMixin",
+    "WorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.4.0"
+  }
+}
