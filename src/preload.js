@@ -160,6 +160,10 @@ contextBridge.exposeInMainWorld('rionina', {
     owned: (id) => call('owned:add', id),
   },
   leaderboard: (by) => call('leaderboard', by),
+  lumen: {
+    status: () => call('lumen:status'),
+    install: () => call('lumen:install'),
+  },
   clans: {
     list: () => call('clans:list'),
     get: () => call('clan:get'),

@@ -17,6 +17,7 @@ const packs = require('./core/packs');
 const { RioninaApi, Economy, authRionina, DEFAULT_SERVER } = require('./core/rionina');
 const mp = require('./core/multiplayer');
 const aimods = require('./core/aimods');
+const lumen = require('./core/lumen');
 
 const ROOT = path.join(app.getPath('appData'), '.rionina');
 const USER = app.getPath('userData');
@@ -721,6 +722,17 @@ function watchShots(gameDir) {
 function stopShotWatch() { shotWatchers.forEach((w) => w.close()); shotWatchers = []; }
 
 // ───────────── Forge и NeoForge ─────────────
+
+// ───────────── Lumen Visuals ─────────────
+handle('lumen:status', () => lumen.status(mc));
+handle('lumen:install', async () => {
+  const id = `fabric ${lumen.LUMEN.gameVersion}`;
+  const versionId = await lumen.install(mc, PKG.rionina?.updateRepo, (p) => send('install:progress', { id, ...p }));
+  send('install:state', { id, state: 'done' });
+  state.selectedVersion = versionId;
+  save();
+  return versionId;
+});
 
 const loaders = require('./core/loaders');
 handle('loader:versions', async (loader) => {

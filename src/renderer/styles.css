@@ -728,3 +728,15 @@ body.glassy .shop-item, body.glassy .clan-card { background: color-mix(in srgb, 
 .cc-apply input { flex: 1; min-width: 0; }
 .clan-card .clan-world { padding: 6px 0 0; }
 .chat-head .muted { margin-left: auto; }
+
+/* Lumen Visuals во вкладке «Моды» */
+.lumen-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 20px; margin-bottom: 14px; color: #fff;
+  background: radial-gradient(80% 120% at 0% 0%, #7c5cffcc, transparent 60%), radial-gradient(80% 120% at 100% 100%, #40dcffaa, transparent 60%), #0d0b1f;
+  box-shadow: 0 10px 34px rgba(124, 92, 255, .35); border: 1px solid rgba(255,255,255,.1); }
+.lumen-hero img { width: 72px; height: 72px; border-radius: 18px; image-rendering: pixelated; box-shadow: 0 0 24px rgba(124, 92, 255, .6); flex-shrink: 0; }
+.lumen-hero .lh-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lumen-hero h3 { margin: 0; font-size: 22px; font-family: "Montserrat", inherit; font-weight: 800; }
+.lumen-hero h3 .muted, .lumen-hero .muted { color: rgba(255,255,255,.7); }
+.lumen-hero p { margin: 0; color: rgba(255,255,255,.88); max-width: 560px; }
+.lh-badge { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.16); }
+.lumen-hero .btn-primary { background: linear-gradient(135deg, #7c5cff, #40dcff); color: #fff; box-shadow: 0 6px 22px rgba(64, 220, 255, .35); flex-shrink: 0; }

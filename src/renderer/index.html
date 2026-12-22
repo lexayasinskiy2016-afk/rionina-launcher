@@ -6,6 +6,7 @@
         content="default-src 'self'; img-src 'self' data: https: rionina-shot:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'" />
   <title>Rionina Launcher</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="lumen.css" />
 </head>
 <body>
   <div id="appBg"></div>
@@ -241,6 +242,16 @@
       <div class="tab hidden" id="tab-mods">
         <header class="page-head drag"><h2>Моды</h2><p class="muted">Тысячи модов с Modrinth — установка в один клик</p></header>
         <div class="scroll">
+          <div class="lumen-hero" id="lumenHero">
+            <img src="lumen-icon.png" alt="" />
+            <div class="lh-text">
+              <span class="lh-badge">✨ Рекомендуем</span>
+              <h3>Lumen Visuals <span class="muted small">1.3</span></h3>
+              <p>HUD, частицы, крылья и нимб, следы, цифры урона, мини-карта, эмоции и красивое меню. В игре меню открывается на <b>правый Shift</b>.</p>
+              <span class="muted small">Minecraft 1.21.4 · Fabric · только для вашей игры</span>
+            </div>
+            <button class="btn btn-primary" id="btnLumen">Установить</button>
+          </div>
           <div class="fabric-hero" id="fabricHero">
             <div>
               <h3>Сборка с модами</h3>

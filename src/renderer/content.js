@@ -220,3 +220,33 @@ async function renderOwnPacks() {
 for (const key of Object.keys(CT)) {
   document.querySelector(`.nav[data-tab="${key}"]`).addEventListener('click', () => openContentTab(key));
 }
+
+// ───────────── Lumen Visuals ─────────────
+async function renderLumen() {
+  const b = $('#btnLumen');
+  if (!b || b.dataset.busy) return;
+  const s = await R.lumen.status().catch(() => null);
+  b.textContent = s?.installed ? '▶ Играть с Lumen' : 'Установить';
+  b.dataset.ver = s?.versionId || '';
+}
+$('#btnLumen').addEventListener('click', async () => {
+  const b = $('#btnLumen');
+  if (b.dataset.ver) {
+    selectVersion(b.dataset.ver);
+    toast('Сборка с Lumen выбрана — нажмите «Играть». В игре меню Lumen: правый Shift', 6000);
+    return;
+  }
+  b.dataset.busy = '1';
+  b.disabled = true;
+  b.textContent = 'Устанавливаем…';
+  try {
+    const id = await R.lumen.install();
+    await loadVersions();
+    selectVersion(id);
+    toast('✨ Lumen Visuals установлен! Нажмите «Играть», в игре меню — правый Shift', 7000);
+  } catch (e) { toast(`Не удалось установить Lumen: ${e.message}`, 7000); }
+  delete b.dataset.busy;
+  b.disabled = false;
+  renderLumen();
+});
+document.querySelector('.nav[data-tab="mods"]').addEventListener('click', renderLumen);

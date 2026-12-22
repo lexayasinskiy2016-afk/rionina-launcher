@@ -1,5 +1,15 @@
 // Оформление (темы, акцент, фон из галереи) и несколько аккаунтов.
 
+// Стиль Lumen (как в моде Lumen Visuals) — по умолчанию
+const LUMEN_BG = (a, b) => `radial-gradient(70% 80% at 15% 15%,${a}88,transparent 70%),radial-gradient(70% 80% at 90% 90%,${b}77,transparent 70%),#0b0b14`;
+const LUMEN = [
+  { id: 'lumen-aurora', name: 'Аврора', prev: LUMEN_BG('#7c5cff', '#40dcff') },
+  { id: 'lumen-sunset', name: 'Закат', prev: LUMEN_BG('#ff5f8f', '#ffb26b') },
+  { id: 'lumen-ocean', name: 'Океан', prev: LUMEN_BG('#38f0a0', '#1fa2ff') },
+  { id: 'lumen-sakura', name: 'Сакура', prev: LUMEN_BG('#ff8ad4', '#b08cff') },
+  { id: 'lumen-flame', name: 'Пламя', prev: LUMEN_BG('#ff3d3d', '#ffa51f') },
+  { id: 'lumen-mono', name: 'Моно', prev: LUMEN_BG('#ffffff', '#8a93a8') },
+];
 const THEMES = [
   { id: 'default', name: 'Стандарт', prev: 'linear-gradient(135deg,#f5f5f7,#e8e8ed)' },
   { id: 'ocean', name: 'Океан', prev: 'linear-gradient(160deg,#cde9ff,#4f8dff)' },
@@ -12,15 +22,21 @@ const THEMES = [
 const ACCENTS = [null, '#ff3b30', '#ff9500', '#34c759', '#00c7be', '#af52de', '#ff2d55', '#5856d6'];
 const DARK_PRESETS = new Set(['neon', 'space']);
 
-const theme = () => (st.settings.theme ||= { mode: 'system', preset: 'default', accent: null, bg: false });
+const theme = () => {
+  const t = (st.settings.theme ||= { mode: 'system', preset: 'lumen-aurora', accent: null, bg: false });
+  // Новый стиль Lumen: всем, кто не выбирал тему сам, включаем «Аврору» (один раз)
+  if (!t.lumen) { t.lumen = true; if (!t.preset || t.preset === 'default') t.preset = 'lumen-aurora'; R.settings.set({ theme: t }); }
+  return t;
+};
+const isLumen = (p) => String(p || '').startsWith('lumen');
 
 async function applyTheme() {
   const t = theme();
   const root = document.documentElement;
-  const mode = DARK_PRESETS.has(t.preset) && t.mode === 'system' ? 'dark' : t.mode;
+  const mode = isLumen(t.preset) ? 'dark' : DARK_PRESETS.has(t.preset) && t.mode === 'system' ? 'dark' : t.mode;
   if (mode === 'system') root.removeAttribute('data-mode'); else root.dataset.mode = mode;
   if (t.preset && t.preset !== 'default') root.dataset.preset = t.preset; else root.removeAttribute('data-preset');
-  if (t.accent) {
+  if (t.accent && !isLumen(t.preset)) {
     root.style.setProperty('--accent', t.accent);
     root.style.setProperty('--accent-hover', t.accent);
   } else {
@@ -44,7 +60,9 @@ function saveTheme() {
 function renderThemeSettings() {
   const t = theme();
   $$('#modeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.v === (t.mode || 'system')));
-  $('#themes').innerHTML = THEMES.map((th) => `<button class="theme-card${t.preset === th.id ? ' active' : ''}" data-th="${th.id}" style="background:${th.prev}"><span>${th.name}</span></button>`).join('');
+  const card = (th, lumen) => `<button class="theme-card${lumen ? ' lumen' : ''}${t.preset === th.id ? ' active' : ''}" data-th="${th.id}" style="background:${th.prev}"><span>${th.name}</span></button>`;
+  $('#themes').innerHTML = `<div class="theme-group-title">✨ Lumen</div>${LUMEN.map((th) => card(th, true)).join('')}`
+    + `<div class="theme-group-title">Классика</div>${THEMES.map((th) => card(th, false)).join('')}`;
   $('#accents').innerHTML = ACCENTS.map((c) => `<button class="swatch${(t.accent || null) === c ? ' active' : ''}" data-ac="${c || ''}" title="${c ? c : 'По умолчанию'}" style="background:${c || 'conic-gradient(#0071e3 0 50%, #0a84ff 0)'}"></button>`).join('');
 }
 
