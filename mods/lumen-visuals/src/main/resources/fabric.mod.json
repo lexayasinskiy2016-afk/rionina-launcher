@@ -9,5 +9,5 @@
   "environment": "client",
   "entrypoints": { "client": ["dev.lumen.Lumen"] },
   "mixins": ["lumen.mixins.json"],
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" }
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "${mc_range}", "java": ">=21", "fabric-api": "*" }
 }

@@ -1,8 +1,36 @@
 plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
 
+// Мультиверсия: ./gradlew build -Pmc=1.21.3 (по умолчанию 1.21.4).
+// Общий код — src/main, отличия версии — versions/<mc>/java и versions/<mc>/resources (заменяют файлы с тем же путём).
+def mc = (project.findProperty('mc') ?: '1.21.4').toString()
+def vprops = new Properties()
+file("versions/${mc}.properties").withInputStream { vprops.load(it) }
+vprops.each { k, v -> project.ext.set(k, v) }
+def isMain = mc == '1.21.4'
+
 version = project.mod_version
 group = 'dev.lumen'
-base { archivesName = "lumen-visuals-mc${project.minecraft_version}" }
+base { archivesName = "lumen-visuals-mc${mc}" }
+
+def genJava = layout.buildDirectory.dir("gen/${mc}/java")
+def genRes = layout.buildDirectory.dir("gen/${mc}/resources")
+def overlayJava = tasks.register('overlayJava', Sync) {
+    from('src/main/java')
+    from("versions/${mc}/java")
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE // файл версии важнее общего
+    into genJava
+}
+def overlayRes = tasks.register('overlayRes', Sync) {
+    from('src/main/resources')
+    from("versions/${mc}/resources")
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    into genRes
+}
+sourceSets.main.java.srcDirs = [genJava]
+sourceSets.main.resources.srcDirs = [genRes]
+tasks.named('compileJava') { dependsOn overlayJava }
+tasks.named('processResources') { dependsOn overlayRes }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn overlayJava, overlayRes }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -14,7 +42,7 @@ dependencies {
 }
 
 // Проверка в настоящем клиенте со скриншотами: ./gradlew runClientGameTest
-fabricApi {
+if (isMain) fabricApi {
     configureTests {
         createSourceSet = true
         modId = 'lumen-test'
@@ -26,7 +54,8 @@ fabricApi {
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    inputs.property 'mc_range', project.mc_range
+    filesMatching('fabric.mod.json') { expand 'version': project.version, 'mc_range': project.mc_range }
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 21; it.options.encoding = 'UTF-8' }
