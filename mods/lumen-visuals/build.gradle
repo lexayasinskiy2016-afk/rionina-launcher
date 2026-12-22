@@ -7,6 +7,7 @@ def vprops = new Properties()
 file("versions/${mc}.properties").withInputStream { vprops.load(it) }
 vprops.each { k, v -> project.ext.set(k, v) }
 def isMain = mc == '1.21.4'
+def ov = (vprops.getProperty('overlay') ?: mc).toString() // версии с одинаковым кодом делят одну папку замен
 
 version = project.mod_version
 group = 'dev.lumen'
@@ -16,13 +17,13 @@ def genJava = layout.buildDirectory.dir("gen/${mc}/java")
 def genRes = layout.buildDirectory.dir("gen/${mc}/resources")
 def overlayJava = tasks.register('overlayJava', Sync) {
     from('src/main/java')
-    from("versions/${mc}/java")
+    from("versions/${ov}/java")
     duplicatesStrategy = DuplicatesStrategy.INCLUDE // файл версии важнее общего
     into genJava
 }
 def overlayRes = tasks.register('overlayRes', Sync) {
     from('src/main/resources')
-    from("versions/${mc}/resources")
+    from("versions/${ov}/resources")
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     into genRes
 }

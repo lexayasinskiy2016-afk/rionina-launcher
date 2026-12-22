@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['1.21.4', '1.21.3']
+        mc: ['1.21.4', '1.21.3', '1.21.2']
     defaults: { run: { working-directory: mods/lumen-visuals } }
     steps:
       - uses: actions/checkout@v4
