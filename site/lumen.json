@@ -1,0 +1,20 @@
+{
+  "version": "1.3",
+  "builds": {
+    "1.21.2": {
+      "file": "lumen-visuals-1.3-mc1.21.2.jar",
+      "sha1": "b0ca5af798918c76521d6c2657c151db8c8837a6",
+      "size": 3147499
+    },
+    "1.21.3": {
+      "file": "lumen-visuals-1.3-mc1.21.3.jar",
+      "sha1": "f7c487253d88e475e10b811afd117102677de3c3",
+      "size": 3226819
+    },
+    "1.21.4": {
+      "file": "lumen-visuals-1.3-mc1.21.4.jar",
+      "sha1": "6d59840198dc411c54a43708a5dd5ccc588b6111",
+      "size": 2995554
+    }
+  }
+}
