@@ -741,3 +741,6 @@ body.glassy .shop-item, body.glassy .clan-card { background: color-mix(in srgb, 
 .lh-badge { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.16); }
 .lumen-hero .btn-primary { background: linear-gradient(135deg, #7c5cff, #40dcff); color: #fff; box-shadow: 0 6px 22px rgba(64, 220, 255, .35); flex-shrink: 0; }
 .lumen-hero .lh-auto { margin-top: 4px; color: rgba(255,255,255,.85); }
+.lh-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex-shrink: 0; }
+.lumen-hero .lh-actions .select { color: #fff; background: rgba(255,255,255,.12); border-radius: 10px; padding: 6px 26px 6px 10px; font-size: 13px; }
+.lumen-hero .lh-actions .select option { color: #111; }

@@ -222,17 +222,48 @@ for (const key of Object.keys(CT)) {
 }
 
 // ───────────── Lumen Visuals ─────────────
+const lumenUi = { status: null };
+const lumenRange = (vs) => (vs.length > 1 ? `${vs[vs.length - 1]} – ${vs[0]}` : vs[0] || '');
 async function renderLumen() {
   const b = $('#btnLumen');
   if (!b || b.dataset.busy) return;
   const s = await R.lumen.status().catch(() => null);
-  b.textContent = s?.installed ? '▶ Играть с Lumen' : 'Установить';
-  b.dataset.ver = s?.versionId || '';
-  if (s) $('#lumenAuto').checked = s.auto;
+  lumenUi.status = s;
+  if (!s) return;
+  const vers = s.versions || [s.gameVersion];
+  $('#lumenVers').textContent = `Minecraft ${lumenRange(vers)} · Fabric · только для вашей игры`;
+  const sel = $('#lumenVer');
+  const keep = sel.value;
+  sel.innerHTML = vers.map((v) => `<option value="${esc(v)}">Minecraft ${esc(v)}</option>`).join('');
+  sel.value = vers.includes(keep) ? keep : vers[0];
+  b.textContent = s.installed ? '▶ Играть с Lumen' : 'Установить';
+  b.dataset.ver = s.versionId || '';
+  $('#lumenAuto').checked = s.auto;
 }
+$('#lumenVer').addEventListener('change', () => { $('#btnLumen').dataset.ver = ''; $('#btnLumen').textContent = 'Установить'; });
+$('#btnLumen').addEventListener('click', async () => {
+  const b = $('#btnLumen');
+  if (b.dataset.ver) {
+    selectVersion(b.dataset.ver);
+    toast('Сборка с Lumen выбрана — нажмите «Играть». В игре меню Lumen: правый Shift', 6000);
+    return;
+  }
+  b.dataset.busy = '1';
+  b.disabled = true;
+  b.textContent = 'Устанавливаем…';
+  try {
+    const id = await R.lumen.install($('#lumenVer').value);
+    await loadVersions();
+    selectVersion(id);
+    toast('✨ Lumen Visuals установлен! Нажмите «Играть», в игре меню — правый Shift', 7000);
+  } catch (e) { toast(`Не удалось установить Lumen: ${e.message}`, 7000); }
+  delete b.dataset.busy;
+  b.disabled = false;
+  renderLumen();
+});
 $('#lumenAuto').addEventListener('change', async (e) => {
   await R.lumen.auto(e.target.checked).catch(() => {});
-  toast(e.target.checked ? 'Lumen будет сам ставиться в сборки Fabric 1.21.4' : 'Lumen больше не ставится сам — только по кнопке', 5000);
+  toast(e.target.checked ? `Lumen будет сам ставиться в сборки Fabric ${lumenRange(lumenUi.status?.versions || [])}` : 'Lumen больше не ставится сам — только по кнопке', 5000);
 });
 R.onLumenAdded(() => toast('✨ В сборку добавлен Lumen Visuals — в игре меню на правый Shift', 6000));
 $('#btnLumen').addEventListener('click', async () => {

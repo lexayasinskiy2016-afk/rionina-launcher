@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths: ['mods/lumen-visuals/**', '.github/workflows/lumen.yml']
   workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: lumen, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,4 +40,44 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: lumen-visuals-${{ matrix.mc }}
-          path: mods/lumen-visuals/build/libs/*.jar
+          path: |
+            mods/lumen-visuals/build/libs/*.jar
+            !mods/lumen-visuals/build/libs/*-sources.jar
+
+  # Все версии собрались и запустились — выкладываем файлы на сайт и обновляем список lumen.json
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'lumen-visuals-*', path: art }
+      - name: Файлы и список версий
+        run: |
+          MODVER=$(grep '^mod_version=' mods/lumen-visuals/gradle.properties | cut -d= -f2)
+          node - "$MODVER" <<'JS'
+          const fs = require('fs'), crypto = require('crypto'), path = require('path');
+          const ver = process.argv[2];
+          const out = { version: ver, builds: {} };
+          for (const d of fs.readdirSync('art')) {
+            const mc = d.replace('lumen-visuals-', '');
+            const jar = fs.readdirSync(path.join('art', d)).find((f) => f.endsWith('.jar'));
+            const buf = fs.readFileSync(path.join('art', d, jar));
+            const file = `lumen-visuals-${ver}-mc${mc}.jar`;
+            fs.writeFileSync(path.join('site', file), buf);
+            out.builds[mc] = { file, sha1: crypto.createHash('sha1').update(buf).digest('hex'), size: buf.length };
+          }
+          fs.writeFileSync('site/lumen.json', JSON.stringify(out, null, 2) + '\n');
+          console.log(out);
+          JS
+      - name: Отправить на сайт
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/lumen.json site/lumen-visuals-*-mc*.jar
+          git diff --cached --quiet && exit 0
+          git commit -m "Lumen Visuals: файлы для сайта"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          gh workflow run pages.yml --ref main

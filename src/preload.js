@@ -162,7 +162,7 @@ contextBridge.exposeInMainWorld('rionina', {
   leaderboard: (by) => call('leaderboard', by),
   lumen: {
     status: () => call('lumen:status'),
-    install: () => call('lumen:install'),
+    install: (gameVersion) => call('lumen:install', gameVersion),
     auto: (on) => call('lumen:auto', on),
   },
   clans: {

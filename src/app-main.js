@@ -450,9 +450,10 @@ async function launchGame(id, { join = null, host = false, audience = 'friends',
 
   const installed = (await mc.listInstalled()).find((v) => v.id === id);
   // Lumen Visuals сам ставится во все сборки Fabric 1.21.4 (если игрок не выключил)
+  if (state.autoLumen !== false) await lumen.refresh(PKG.rionina?.updateRepo);
   if (state.autoLumen !== false && lumen.fits(installed)) {
     try {
-      if (await lumen.installInto(gameDir, PKG.rionina?.updateRepo, (p) => send('install:progress', { id, ...p }))) send('lumen:added', id);
+      if (await lumen.installInto(gameDir, installed.gameVersion, PKG.rionina?.updateRepo, (p) => send('install:progress', { id, ...p }))) send('lumen:added', id);
     } catch (e) { send('game:log', `[Rionina] Lumen Visuals не скачался: ${e.message}`); }
   }
   if (host) hosting = { versionId: id, gameVersion: installed?.gameVersion || id, loader: installed?.loader || null, mods: await mp.modList(mc, id).catch(() => []), address: null, audience, mode };
@@ -730,11 +731,12 @@ function stopShotWatch() { shotWatchers.forEach((w) => w.close()); shotWatchers 
 // ───────────── Forge и NeoForge ─────────────
 
 // ───────────── Lumen Visuals ─────────────
-handle('lumen:status', async () => ({ ...(await lumen.status(mc)), auto: state.autoLumen !== false }));
+handle('lumen:status', async () => ({ ...(await lumen.status(mc, PKG.rionina?.updateRepo)), auto: state.autoLumen !== false }));
 handle('lumen:auto', (on) => { state.autoLumen = !!on; save(); return state.autoLumen; });
-handle('lumen:install', async () => {
-  const id = `fabric ${lumen.LUMEN.gameVersion}`;
-  const versionId = await lumen.install(mc, PKG.rionina?.updateRepo, (p) => send('install:progress', { id, ...p }));
+handle('lumen:install', async (gameVersion) => {
+  const gv = String(gameVersion || lumen.LUMEN.gameVersion);
+  const id = `fabric ${gv}`;
+  const versionId = await lumen.install(mc, PKG.rionina?.updateRepo, (p) => send('install:progress', { id, ...p }), gv);
   send('install:state', { id, state: 'done' });
   state.selectedVersion = versionId;
   save();
