@@ -56,7 +56,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-daemon -Pmc=${{ matrix.mc }} -Psmoke 2>&1 | tee smoke.log || true
           grep -E "LUMEN SMOKE OK|Exception|Error|FAILED" smoke.log | grep -v "ALSA\|OpenAL\|Realms\|flite\|Narrator" | head -60
           # скриншоты — в отдельную ветку, чтобы их можно было посмотреть
-          mkdir -p /tmp/shots && find . -name 'smoke-*.png' -exec cp {} /tmp/shots/ \; ; ls /tmp/shots
+          mkdir -p /tmp/shots && find . -name '*smoke-*.png' -exec cp {} /tmp/shots/ \; ; ls /tmp/shots
           if ls /tmp/shots/*.png >/dev/null 2>&1; then
             cd /tmp/shots && git init -q && git checkout -q -b shots && git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm "${{ matrix.mc }}" \
               && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots:ci/lumen-shots-${{ matrix.mc }} || true
