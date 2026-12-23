@@ -47,11 +47,13 @@ jobs:
   # Все версии собрались и запустились — выкладываем файлы на сайт и обновляем список lumen.json
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    # публикуем то, что собралось и прошло проверку; остальные версии остаются как были
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with: { pattern: 'lumen-visuals-*', path: art }
       - name: Файлы и список версий
         run: |
@@ -59,8 +61,9 @@ jobs:
           node - "$MODVER" <<'JS'
           const fs = require('fs'), crypto = require('crypto'), path = require('path');
           const ver = process.argv[2];
-          const out = { version: ver, builds: {} };
-          for (const d of fs.readdirSync('art')) {
+          const prev = fs.existsSync('site/lumen.json') ? JSON.parse(fs.readFileSync('site/lumen.json', 'utf8')) : {};
+          const out = { version: ver, builds: prev.version === ver ? prev.builds || {} : {} };
+          for (const d of fs.existsSync('art') ? fs.readdirSync('art') : []) {
             const mc = d.replace('lumen-visuals-', '');
             const jar = fs.readdirSync(path.join('art', d)).find((f) => f.endsWith('.jar'));
             const buf = fs.readFileSync(path.join('art', d, jar));

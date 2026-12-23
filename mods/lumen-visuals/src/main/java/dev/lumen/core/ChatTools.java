@@ -45,8 +45,8 @@ public final class ChatTools {
         out.append(in);
         String[] c = o.coords.value ? coords(raw) : null;
         if (c != null) out.append(Text.literal(" [+ метка]").setStyle(Style.EMPTY.withColor(Friends.COLOR & 0xFFFFFF)
-            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lumen point " + c[0] + " " + c[1] + " " + c[2] + " " + c[3]))
-            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal("Нажми, чтобы поставить метку «" + c[3] + "»")))));
+            .withClickEvent(dev.lumen.compat.Game.runCommand("/lumen point " + c[0] + " " + c[1] + " " + c[2] + " " + c[3]))
+            .withHoverEvent(dev.lumen.compat.Game.showText(Text.literal("Нажми, чтобы поставить метку «" + c[3] + "»")))));
         if (o.stack.value && raw.equals(last) && !raw.isBlank()) {
             repeat++;
             remove.run();

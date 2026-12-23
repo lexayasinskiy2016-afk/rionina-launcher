@@ -1,11 +1,9 @@
 package dev.lumen.modules;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.lumen.core.*;
 import dev.lumen.core.Module;
 import dev.lumen.render.*;
 import java.util.*;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.*;
 import net.minecraft.entity.Entity;
@@ -32,31 +30,23 @@ public final class Scene {
             float dark = mc.world.getStarBrightness(1) * 2;
             var img = CustomImages.get(image.value);
             if (img == null && !(aurora.value && (always.value || dark > .05f))) return;
-            RenderSystem.enableBlend();
-            RenderSystem.disableCull();
-            RenderSystem.depthMask(false);
-            RenderSystem.disableDepthTest();
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            G.color(1, 1, 1, 1);
             if (img != null) {
                 int v = Math.round(255 * (night.value ? 1 - .7f * Math.min(1, dark) : 1)), c = 0xFF000000 | v * 0x10101;
-                RenderSystem.defaultBlendFunc();
-                RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
-                RenderSystem.setShaderTexture(0, img.id());
-                BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+                G.draw(Mode.QUADS, img.id(), false, false, false, b -> {
                 for (int i = 0; i < 48; i++) for (int j = 0; j < 24; j++) for (int[] k : new int[][]{{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
                     float u = (i + k[0]) / 48f, t = (j + k[1]) / 24f;
                     double yaw = u * Math.PI * 2, p = t * Math.PI;
                     b.vertex((float) (Math.sin(p) * Math.cos(yaw)) * 90, (float) Math.cos(p) * 90, (float) (Math.sin(p) * Math.sin(yaw)) * 90).texture(u, t).color(c);
                 }
-                BufferRenderer.drawWithGlobalProgram(b.end());
+                });
             }
             if (aurora.value && (always.value || dark > .05f)) {
                 float a = always.value ? 1 : Math.min(1, dark);
                 double time = System.nanoTime() / 1e9 * .25;
-                RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SrcFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DstFactor.ONE);
-                RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
-                for (int band = 0; band < 4; band++) {
-                    BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION_COLOR);
+                for (int band0 = 0; band0 < 4; band0++) {
+                    final int band = band0;
+                    G.draw(Mode.TRIANGLE_STRIP, null, true, false, false, b -> {
                     int n = Modules.MOBILE.eco() ? 60 : 160;
                     for (int i = 0; i <= n; i++) {
                         double t = i / (double) n, x = (t - .5) * 190, z = -66 + band * 44 + Math.sin(t * 9 + time + band) * 9 + Math.sin(t * 23 - time * 1.7) * 3;
@@ -66,14 +56,9 @@ public final class Scene {
                         b.vertex((float) x, 38 + band * 3, (float) z).color(Col.alpha(col, k));
                         b.vertex((float) x, (float) (38 + band * 3 + 16 + 9 * ray), (float) z - 7).color(Col.lerp(col, 0xFFB45CFF, .6f) & 0xFFFFFF);
                     }
-                    BufferRenderer.drawWithGlobalProgram(b.end());
+                    });
                 }
             }
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableBlend();
-            RenderSystem.enableCull();
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(true);
         }
     }
 
@@ -105,7 +90,7 @@ public final class Scene {
             long now = System.nanoTime();
             list.removeIf(s -> now - s.at > 900_000_000L);
             if (list.isEmpty()) return;
-            r.shape(VertexFormat.DrawMode.TRIANGLES, true, b -> {
+            r.shape(Mode.TRIANGLES, true, b -> {
                 for (Star s : list) {
                     double t = (now - s.at) / 9e8, x = r.cam.x + s.x + s.dx * t, y = r.cam.y + s.y + s.dy * t, z = r.cam.z + s.z + s.dz * t;
                     float a = (float) Math.sin(t * Math.PI);
@@ -135,7 +120,7 @@ public final class Scene {
             Vec3d n = Vec3d.of(s.getVector()), o = Vec3d.ofCenter(p).add(n.multiply(.505));
             Vec3d u = s.getAxis() == Direction.Axis.Y ? new Vec3d(1, 0, 0) : new Vec3d(-n.z, 0, n.x), w = n.crossProduct(u);
             Random rnd = new Random(p.asLong());
-            r.shape(VertexFormat.DrawMode.TRIANGLES, true, b -> {
+            r.shape(Mode.TRIANGLES, true, b -> {
                 for (int i = 0; i < 9; i++) {
                     double a = i * .7 + rnd.nextDouble() * .5, x = 0, y = 0;
                     for (int j = 0; j < 4; j++) {
@@ -221,7 +206,7 @@ public final class Scene {
         }
         @Override public void render3D(R3 r, float d) {
             long now = System.currentTimeMillis();
-            r.shape(VertexFormat.DrawMode.TRIANGLES, true, b -> {
+            r.shape(Mode.TRIANGLES, true, b -> {
                 for (Print p : list) {
                     float a = Math.max(0, 1 - (now - p.at) / (life.f() * 1000));
                     int c = Col.alpha(color.get((float) (p.x + p.z) * .05f), a);
@@ -258,11 +243,11 @@ public final class Scene {
         public void begin() {
             if (!enabled) return;
             int c = color.get();
-            RenderSystem.setShaderTexture(0, TEX);
-            RenderSystem.setShaderColor((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 1);
+            G.glintTexture(TEX);
+            G.color((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 1);
             dirty = true;
         }
-        public void end() { if (dirty) { dirty = false; RenderSystem.setShaderColor(1, 1, 1, 1); } }
+        public void end() { if (dirty) { dirty = false; G.color(1, 1, 1, 1); } }
     }
 
     public static class Pet extends Players.Cosmetic {
@@ -290,8 +275,8 @@ public final class Scene {
             double t = System.nanoTime() / 1e9;
             Vec3d p = prev.lerp(pos, d).add(0, Math.sin(t * 2.2) * .08, 0);
             int light = Math.max(mc.world.getLightLevel(net.minecraft.world.LightType.BLOCK, BlockPos.ofFloored(p)), mc.world.getLightLevel(net.minecraft.world.LightType.SKY, BlockPos.ofFloored(p)) - mc.world.getAmbientDarkness());
-            RenderSystem.depthMask(true);
-            r.shape(VertexFormat.DrawMode.QUADS, false, b -> {
+            r.depthWrite = true;
+            r.shape(Mode.QUADS, false, b -> {
                 Model m = new Model(r, b, p, yaw, .055 * size.value, .45f + .55f * light / 15f);
                 int c = color.get() | 0xFF000000, c2 = Col.lerp(color.get(.35f) | 0xFF000000, -1, .25f), dark = Col.lerp(c, 0xFF000000, .35f);
                 double flap = Math.sin(t * (type.is(2) ? 40 : 9));
@@ -318,7 +303,7 @@ public final class Scene {
                     for (int s = -1; s <= 1; s += 2) { m.box(2.95, -.1, s * 1 - .4, 3.1, 1, s * 1 + .4, 0xFF14161F); m.box(2.6, 1.7, s * .8 - .15, 3.8, 2.9, s * .8 + .15, 0xFF33281F); m.wing(-1, 1.7, s * .6, 1, s * 4.4, 1.6 + flap * 1.2, 0xFFE8F6FF, 0xFFBFE3FF); }
                 }
             });
-            RenderSystem.depthMask(false);
+            r.depthWrite = false;
             if (type.is(1) || type.is(0)) r.sprites(R3.tex("glow"), true, b -> r.sprite(b, p.x, p.y + .05, p.z, .5f * size.f(), 0, Col.alpha(color.get(), .22f)));
         }
 
@@ -425,13 +410,13 @@ public final class Scene {
                 case 1 -> {
                     ra.pitch = -1.2f + s * .8f; la.pitch = -1.2f - s * .8f; ra.roll = .3f; la.roll = -.3f;
                     m.body.yaw = s2 * .25f; m.head.roll = s2 * .2f; m.rightLeg.pitch = s * .45f; m.leftLeg.pitch = -s * .45f;
-                    float up = Math.abs(s) * 1.2f; for (var p : new net.minecraft.client.model.ModelPart[]{m.head, m.body, ra, la}) p.pivotY -= up;
+                    float up = Math.abs(s) * 1.2f; for (var p : new net.minecraft.client.model.ModelPart[]{m.head, m.body, ra, la}) dev.lumen.compat.Game.moveY(p, -up);
                 }
                 case 2 -> { float q = .55f + .35f * (float) Math.sin(t * 16); ra.pitch = la.pitch = -1.35f * in; ra.yaw = -q; la.yaw = q; ra.roll = la.roll = 0; }
                 case 3 -> { ra.pitch = -1.7f * in; ra.yaw = -.9f * in; ra.roll = 0; la.pitch = 0; la.roll = -2.1f * in; m.head.pitch = .7f * in; m.head.yaw = .5f * in; }
                 case 4 -> { float q = .5f + .5f * (float) Math.sin(t * 7); ra.pitch = la.pitch = 0; ra.roll = .2f + q * 2.6f; la.roll = -ra.roll; m.rightLeg.roll = q * .4f; m.leftLeg.roll = -q * .4f; m.rightLeg.pitch = m.leftLeg.pitch = 0; }
                 default -> {
-                    for (var p : new net.minecraft.client.model.ModelPart[]{m.head, m.body, ra, la, m.rightLeg, m.leftLeg}) p.pivotY += 10 * in;
+                    for (var p : new net.minecraft.client.model.ModelPart[]{m.head, m.body, ra, la, m.rightLeg, m.leftLeg}) dev.lumen.compat.Game.moveY(p, 10 * in);
                     m.rightLeg.pitch = m.leftLeg.pitch = -1.45f * in; m.rightLeg.yaw = .25f; m.leftLeg.yaw = -.25f; ra.pitch = la.pitch = -.35f * in;
                 }
             }

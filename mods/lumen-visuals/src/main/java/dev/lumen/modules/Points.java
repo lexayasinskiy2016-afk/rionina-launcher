@@ -4,7 +4,6 @@ import dev.lumen.core.*;
 import dev.lumen.core.Module;
 import dev.lumen.render.*;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.VertexFormat;
 import net.minecraft.util.math.*;
 
 /** Метки: столб света, подпись и стрелка направления. */
@@ -50,7 +49,7 @@ public final class Points {
                 double sx = -dz / d, sz = dx / d;
                 int c = Waypoints.color(p);
                 float a = (float) Math.min(1, (d - 1.5) / 6);
-                for (double w : new double[]{.12, .45}) r.shape(VertexFormat.DrawMode.TRIANGLE_STRIP, true, b -> {
+                for (double w : new double[]{.12, .45}) r.shape(Mode.TRIANGLE_STRIP, true, b -> {
                     for (int i = -1; i <= 1; i++) {
                         int col = Col.alpha(c, i == 0 ? a * (w < .2 ? .8f : .35f) : 0);
                         r.v(b, x + sx * w * i, r.cam.y - 120, z + sz * w * i, col);

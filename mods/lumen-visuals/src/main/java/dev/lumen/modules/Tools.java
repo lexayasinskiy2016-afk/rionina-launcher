@@ -31,7 +31,7 @@ public final class Tools {
         MiniMap() { super("Карта", "Местность вокруг. Игроков и мобов не показывает", 0.99f, 0.02f); }
 
         @Override public void tick() {
-            if (tex == null) { tex = new NativeImageBackedTexture(N, N, true); mc.getTextureManager().registerTexture(ID, tex); }
+            if (tex == null) { tex = G.dynamicTexture("lumen_minimap", N, N); mc.getTextureManager().registerTexture(ID, tex); }
             NativeImage img = tex.getImage();
             if (!Waypoints.dim().equals(dim)) { dim = Waypoints.dim(); for (int i = 0; i < N * N; i++) img.setColorArgb(i % N, i / N, 0xFF10131C); }
             int px = mc.player.getBlockX() - N / 2, pz = mc.player.getBlockZ() - N / 2;
@@ -67,7 +67,7 @@ public final class Tools {
             w = size.f() + 6; h = size.f() + 6 + (coords.value ? 11 : 0);
             R2.panel(c, x, y, w, h);
             if (tex == null) return;
-            float d = mc.getRenderTickCounter().getTickDelta(false), s = size.f(), z = zoom.f(), k = s / z;
+            float d = dev.lumen.compat.Game.tickDelta(mc.getRenderTickCounter()), s = size.f(), z = zoom.f(), k = s / z;
             Vec3d p = mc.player.getLerpedPos(d);
             float u = (float) ((p.x - z / 2) / N), v = (float) ((p.z - z / 2) / N), x0 = x + 3, y0 = y + 3;
             u -= Math.floor(u); v -= Math.floor(v);
@@ -191,7 +191,7 @@ public final class Tools {
         private void say(String s, Setting.Sound f) {
             said = s;
             if (type.is(1)) { CustomSounds.play(f.value, 1, volume.f()); return; }
-            net.minecraft.util.Util.getIoWorkerExecutor().execute(() -> { try { Narrator.getNarrator().say(s, true); } catch (Throwable e) { dev.lumen.Lumen.LOG.warn("Голос недоступен: {}", e.toString()); } });
+            net.minecraft.util.Util.getIoWorkerExecutor().execute(() -> { try { dev.lumen.compat.Game.narrate(s); } catch (Throwable e) { dev.lumen.Lumen.LOG.warn("Голос недоступен: {}", e.toString()); } });
         }
         public void totem(boolean own) { if (enabled) say(own ? "Твой тотем" : "Тотем", pop); }
         @Override public void onKill(Entity e) {

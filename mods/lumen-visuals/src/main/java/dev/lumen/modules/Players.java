@@ -4,7 +4,6 @@ import dev.lumen.core.*;
 import dev.lumen.core.Module;
 import dev.lumen.render.*;
 import java.util.*;
-import net.minecraft.client.render.VertexFormat;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.*;
 
@@ -32,13 +31,13 @@ public final class Players {
         @Override public void render3D(R3 r, float d) {
             if (!shown() || lying()) return;
             Vec3d p = head(d);
-            r.shape(VertexFormat.DrawMode.TRIANGLES, false, b -> {
+            r.shape(Mode.TRIANGLES, false, b -> {
                 for (int i = 0; i < 64; i++) {
                     r.v(b, p.x, p.y + height.value, p.z, color.get(i / 64f));
                     rim(r, b, p, i, .65f); rim(r, b, p, i + 1, .65f);
                 }
             });
-            r.shape(VertexFormat.DrawMode.DEBUG_LINE_STRIP, false, b -> { for (int i = 0; i <= 64; i++) rim(r, b, p, i, 3); });
+            r.shape(Mode.LINE_STRIP, false, b -> { for (int i = 0; i <= 64; i++) rim(r, b, p, i, 3); });
         }
         private void rim(R3 r, net.minecraft.client.render.BufferBuilder b, Vec3d p, int i, float a) {
             double an = i / 64.0 * Math.PI * 2;
@@ -81,7 +80,7 @@ public final class Players {
             while (!pts.isEmpty() && (now - pts.peek().time) / 1e9 > length.value) pts.poll();
             if (!shown() || pts.size() < 2) return;
             float h = mc.player.getHeight() * height.f();
-            r.shape(VertexFormat.DrawMode.TRIANGLE_STRIP, false, b -> {
+            r.shape(Mode.TRIANGLE_STRIP, false, b -> {
                 for (Point q : pts) {
                     float k = 1 - (float) ((now - q.time) / 1e9 / length.value);
                     int c = Col.alpha(color.get(k * .6f), k);
@@ -104,7 +103,7 @@ public final class Players {
         @Override public void tick() {
             boolean g = mc.player.isOnGround();
             if (ground && !g && mc.player.getVelocity().y > 0 || land.value && !ground && g)
-                list.add(new Circle(new Vec3d(mc.player.getX(), (ground ? mc.player.prevY : mc.player.getY()) + .03, mc.player.getZ()), System.nanoTime()));
+                list.add(new Circle(new Vec3d(mc.player.getX(), (ground ? dev.lumen.compat.Game.prevY(mc.player) : mc.player.getY()) + .03, mc.player.getZ()), System.nanoTime()));
             ground = g;
         }
         @Override public void render3D(R3 r, float d) {
@@ -114,7 +113,7 @@ public final class Players {
                 float k = (float) ((now - q.time) / 1e9 / time.value), out = size.f() * (1 - (float) Math.pow(1 - k, 4)), a = (1 - k) * (1 - k);
                 for (int side = 0; side < 2; side++) {
                     float in = out * (side == 0 ? .55f : 1.12f);
-                    r.shape(VertexFormat.DrawMode.TRIANGLE_STRIP, true, b -> {
+                    r.shape(Mode.TRIANGLE_STRIP, true, b -> {
                         for (int i = 0; i <= 72; i++) {
                             double an = i / 72.0 * Math.PI * 2 + k * 2;
                             int c = color.get(i / 72f);
@@ -139,7 +138,7 @@ public final class Players {
         @Override public void render3D(R3 r, float d) {
             if (!shown() || lying()) return;
             PlayerEntity pl = mc.player;
-            double yaw = Math.toRadians(MathHelper.lerpAngleDegrees(d, pl.prevBodyYaw, pl.bodyYaw));
+            double yaw = Math.toRadians(MathHelper.lerpAngleDegrees(d, dev.lumen.compat.Game.prevBodyYaw(pl), pl.bodyYaw));
             Vec3d back = new Vec3d(Math.sin(yaw), 0, -Math.cos(yaw)), side = new Vec3d(Math.cos(yaw), 0, Math.sin(yaw));
             Vec3d o = pl.getLerpedPos(d).add(back.multiply(.17)).add(0, pl.getHeight() * .68, 0);
             double flap = .55 + .35 * Math.sin(System.nanoTime() / 1e9 * speed.value * (pl.isOnGround() ? 2.5 : 7));
@@ -156,13 +155,13 @@ public final class Players {
                     });
                     continue;
                 }
-                r.shape(VertexFormat.DrawMode.TRIANGLES, true, b -> {
+                r.shape(Mode.TRIANGLES, true, b -> {
                     for (int i = 0; i < SHAPE.length; i++) {
                         r.v(b, o.x, o.y, o.z, Col.alpha(color.get(), .35f));
                         wing(r, b, o, dir, i, .9f); wing(r, b, o, dir, (i + 1) % SHAPE.length, .9f);
                     }
                 });
-                r.shape(VertexFormat.DrawMode.DEBUG_LINES, true, b -> {
+                r.shape(Mode.LINES, true, b -> {
                     for (int i = 0; i < SHAPE.length; i++) {
                         wing(r, b, o, dir, i, 1); wing(r, b, o, dir, (i + 1) % SHAPE.length, 1);
                         if (i > 1) { r.v(b, o.x, o.y, o.z, Col.alpha(color.get(), .2f)); wing(r, b, o, dir, i, .8f); }
@@ -206,14 +205,14 @@ public final class Players {
             Vec3d p = mc.player.getLerpedPos(d).add(0, .03, 0);
             double t = System.nanoTime() / 1e9;
             int n = sides.i();
-            r.shape(VertexFormat.DrawMode.DEBUG_LINES, true, b -> {
+            r.shape(Mode.LINES, true, b -> {
                 for (double k : new double[]{1, .92, .5}) for (int i = 0; i < 72; i++) { at(r, b, p, i / 72.0, k, 0); at(r, b, p, (i + 1) / 72.0, k, 0); }
                 for (int i = 0; i < n; i++) for (int s = -1; s <= 1; s += 2) {
                     int step = n > 4 ? 2 : 1;
                     at(r, b, p, (double) i / n, .92, t * .5 * s); at(r, b, p, (double) (i + step) / n, .92, t * .5 * s);
                 }
             });
-            r.shape(VertexFormat.DrawMode.TRIANGLE_FAN, true, b -> {
+            r.shape(Mode.TRIANGLE_FAN, true, b -> {
                 r.v(b, p.x, p.y, p.z, 0);
                 for (int i = 0; i <= 48; i++) { double a = i / 48.0 * Math.PI * 2; r.v(b, p.x + Math.cos(a) * radius.value, p.y, p.z + Math.sin(a) * radius.value, Col.alpha(color.get(i / 48f), .35f)); }
             });
@@ -231,7 +230,7 @@ public final class Players {
         final Setting.Color color = color("Цвет", 0xFFFFFFFF, true);
         StepParticles() { super("Частицы шагов", "Частицы вылетают из-под ног на бегу"); }
         @Override public void tick() {
-            double dx = mc.player.getX() - mc.player.prevX, dz = mc.player.getZ() - mc.player.prevZ;
+            double dx = mc.player.getX() - dev.lumen.compat.Game.prevX(mc.player), dz = mc.player.getZ() - dev.lumen.compat.Game.prevZ(mc.player);
             if (dx * dx + dz * dz < .01 || mc.player.isInvisible()) return;
             for (int i = 0; i < count.i(); i++)
                 Fx.spawn(type.index, mc.player.getX() + Fx.rnd(-.3f, .3f), mc.player.getY() + Fx.rnd(.05f, .3f), mc.player.getZ() + Fx.rnd(-.3f, .3f),

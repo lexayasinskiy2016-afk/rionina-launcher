@@ -51,7 +51,7 @@ public final class CustomImages {
                 if (cape) img = toCape(img);
                 Identifier id = Identifier.of("lumen", "custom/" + next++);
                 int w = img.getWidth(), h = img.getHeight();
-                var tex = new NativeImageBackedTexture(img);
+                var tex = dev.lumen.render.G.imageTexture("lumen_custom", img);
                 tex.setFilter(!cape || w > 64, false);
                 MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
                 return Optional.of(new Img(id, w, h));

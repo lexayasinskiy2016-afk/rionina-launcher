@@ -1,11 +1,8 @@
 package dev.lumen.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.Consumer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.*;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
@@ -37,45 +34,19 @@ public final class R3 {
         return v.w <= .01f ? null : new float[]{(v.x / v.w + 1) / 2 * sw, (1 - v.y / v.w) / 2 * sh};
     }
 
-    public void begin() {
-        RenderSystem.getModelViewStack().pushMatrix().identity();
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableCull();
-        RenderSystem.depthMask(false);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-    }
+    /** Писать ли в буфер глубины (для твёрдых моделей вроде питомца). */
+    public boolean depthWrite;
 
-    public void end() {
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
-        RenderSystem.getModelViewStack().popMatrix();
-    }
+    public void begin() { G.pushView(); G.color(1, 1, 1, 1); depthWrite = false; }
 
-    private static void blend(boolean additive) {
-        if (additive) RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
-        else RenderSystem.defaultBlendFunc();
-    }
+    public void end() { G.popView(); }
 
-    public void shape(VertexFormat.DrawMode mode, boolean additive, Consumer<BufferBuilder> f) {
-        blend(additive);
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
-        BufferBuilder b = Tessellator.getInstance().begin(mode, VertexFormats.POSITION_COLOR);
-        f.accept(b);
-        BuiltBuffer built = b.endNullable();
-        if (built != null) BufferRenderer.drawWithGlobalProgram(built);
+    public void shape(Mode mode, boolean additive, Consumer<BufferBuilder> f) {
+        G.draw(mode, null, additive, depthWrite, true, f);
     }
 
     public void sprites(Identifier texture, boolean additive, Consumer<BufferBuilder> f) {
-        blend(additive);
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
-        RenderSystem.setShaderTexture(0, texture);
-        BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
-        f.accept(b);
-        BuiltBuffer built = b.endNullable();
-        if (built != null) BufferRenderer.drawWithGlobalProgram(built);
+        G.draw(Mode.QUADS, texture, additive, depthWrite, true, f);
     }
 
     public void v(BufferBuilder b, double x, double y, double z, int color) {
@@ -104,14 +75,5 @@ public final class R3 {
         var vc = mc.getBufferBuilders().getEntityVertexConsumers();
         mc.textRenderer.draw(R2.t(s), -R2.width(s) / 2, -4, color, false, m, vc, TextRenderer.TextLayerType.NORMAL, 0, 0xF000F0);
         vc.draw();
-        begin2();
-    }
-
-    /** Возврат состояния после чужого слоя рендера. */
-    private void begin2() {
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableCull();
-        RenderSystem.depthMask(false);
     }
 }

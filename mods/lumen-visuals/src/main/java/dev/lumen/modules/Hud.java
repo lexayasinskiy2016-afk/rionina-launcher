@@ -250,7 +250,7 @@ public final class Hud {
     public static class Speed extends Line {
         public Speed() { super("Скорость", "Скорость в блоках в секунду", 0.01f, 0.93f); }
         @Override public void draw(DrawContext c, float x, float y, float dt, boolean edit) {
-            double dx = mc.player.getX() - mc.player.prevX, dz = mc.player.getZ() - mc.player.prevZ;
+            double dx = mc.player.getX() - dev.lumen.compat.Game.prevX(mc.player), dz = mc.player.getZ() - dev.lumen.compat.Game.prevZ(mc.player);
             line(c, x, y, "Скорость", String.format(Locale.ROOT, "%.1f бл/с", Math.sqrt(dx * dx + dz * dz) * 20));
         }
     }

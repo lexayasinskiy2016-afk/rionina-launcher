@@ -23,7 +23,7 @@ public final class Photo {
         int w = fb.textureWidth, h = fb.textureHeight;
         ByteBuffer px = MemoryUtil.memAlloc(w * h * 4);
         FloatBuffer dz = MemoryUtil.memAllocFloat(w * h);
-        fb.beginWrite(false);
+        G.bindForRead(fb);
         GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
         GL11.glPixelStorei(GL11.GL_PACK_ROW_LENGTH, 0);
         GL11.glReadPixels(0, 0, w, h, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, px);
@@ -84,7 +84,7 @@ public final class Photo {
         double k = mc.getWindow().getScaleFactor();
         int px = (int) (x * k), pw = (int) (w * k), ph = (int) (h * k), py = mc.getFramebuffer().textureHeight - (int) (y * k) - ph;
         ByteBuffer b = MemoryUtil.memAlloc(pw * ph * 4);
-        mc.getFramebuffer().beginWrite(false);
+        G.bindForRead(mc.getFramebuffer());
         GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
         GL11.glPixelStorei(GL11.GL_PACK_ROW_LENGTH, 0);
         GL11.glReadPixels(px, py, pw, ph, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, b);
@@ -97,6 +97,6 @@ public final class Photo {
     private static void save(NativeImage img, Path to) throws java.io.IOException {
         try (img) { Files.createDirectories(to.getParent()); img.writeTo(to); }
         last = to;
-        mc.execute(() -> mc.inGameHud.getChatHud().addMessage(Text.literal("Картинка сохранена: ").append(Text.literal("открыть").setStyle(Style.EMPTY.withUnderline(true).withColor(0x5CF29A).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, to.toAbsolutePath().toString()))))));
+        mc.execute(() -> mc.inGameHud.getChatHud().addMessage(Text.literal("Картинка сохранена: ").append(Text.literal("открыть").setStyle(Style.EMPTY.withUnderline(true).withColor(0x5CF29A).withClickEvent(dev.lumen.compat.Game.openFile(to.toAbsolutePath().toString()))))));
     }
 }

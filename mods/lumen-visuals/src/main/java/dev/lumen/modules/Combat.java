@@ -5,7 +5,6 @@ import dev.lumen.core.Module;
 import dev.lumen.render.*;
 import java.util.*;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.entity.*;
 import net.minecraft.sound.*;
@@ -44,7 +43,7 @@ public final class Combat {
         }
         private void ring(R3 r, Vec3d p, double t, float w, float h) {
             double y = p.y + (Math.sin(t * 2.4) * .5 + .5) * h, tail = -Math.cos(t * 2.4) * h * .35;
-            r.shape(VertexFormat.DrawMode.TRIANGLE_STRIP, true, b -> {
+            r.shape(Mode.TRIANGLE_STRIP, true, b -> {
                 for (int i = 0; i <= 72; i++) {
                     double a = i / 72.0 * Math.PI * 2, x = p.x + Math.cos(a) * w, z = p.z + Math.sin(a) * w;
                     int c = col(i / 72f);
@@ -52,7 +51,7 @@ public final class Combat {
                     r.v(b, x, y + tail, z, Col.alpha(c, 0));
                 }
             });
-            r.shape(VertexFormat.DrawMode.DEBUG_LINE_STRIP, true, b -> {
+            r.shape(Mode.LINE_STRIP, true, b -> {
                 for (int i = 0; i <= 72; i++) {
                     double a = i / 72.0 * Math.PI * 2;
                     r.v(b, p.x + Math.cos(a) * w, y, p.z + Math.sin(a) * w, Col.alpha(col(i / 72f), fade));
@@ -113,7 +112,7 @@ public final class Combat {
             list.removeIf(b -> (now - b.time) / 1e9 > time.value);
             for (Bubble q : list) {
                 float k = (float) ((now - q.time) / 1e9 / time.value), out = size.f() * (1 - (float) Math.pow(1 - k, 3)), in = out * (.5f + .5f * k);
-                r.shape(VertexFormat.DrawMode.TRIANGLE_STRIP, true, b -> {
+                r.shape(Mode.TRIANGLE_STRIP, true, b -> {
                     for (int i = 0; i <= 60; i++) {
                         double a = i / 60.0 * Math.PI * 2;
                         Vec3d d = q.right.multiply(Math.cos(a)).add(q.up.multiply(Math.sin(a))), o = q.pos.add(d.multiply(out)), n = q.pos.add(d.multiply(in));
@@ -214,9 +213,7 @@ public final class Combat {
             // в текстуре альфа обратная: 0xB2 = 30% окраски
             int argb = c & 0xFFFFFF | (enabled ? 255 - Math.round((c >>> 24) * .7f) : 0xB2) << 24;
             for (int y = 0; y < 8; y++) for (int x = 0; x < 16; x++) img.setColorArgb(x, y, argb);
-            com.mojang.blaze3d.systems.RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE1);
-            tex.upload();
-            com.mojang.blaze3d.systems.RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
+            G.uploadOverlay(tex);
         }
     }
 

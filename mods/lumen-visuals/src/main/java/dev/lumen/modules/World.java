@@ -64,10 +64,10 @@ public final class World {
     static void box(R3 r, Box b, Setting.Color line, Setting.Color fill) {
         double[] X = {b.minX, b.maxX}, Y = {b.minY, b.maxY}, Z = {b.minZ, b.maxZ};
         int[][] faces = {{0, 2, 6, 4}, {1, 3, 7, 5}, {0, 1, 5, 4}, {2, 3, 7, 6}, {0, 1, 3, 2}, {4, 5, 7, 6}};
-        r.shape(VertexFormat.DrawMode.QUADS, false, v -> {
+        r.shape(Mode.QUADS, false, v -> {
             for (int[] f : faces) for (int i : f) r.v(v, X[i & 1], Y[i >> 1 & 1], Z[i >> 2], fill.get((i & 1) * .3f + (i >> 1 & 1) * .4f));
         });
-        r.shape(VertexFormat.DrawMode.DEBUG_LINES, false, v -> {
+        r.shape(Mode.LINES, false, v -> {
             for (int i = 0; i < 8; i++) for (int bit = 1; bit < 8; bit <<= 1) {
                 if ((i & bit) != 0) continue;
                 for (int j : new int[]{i, i | bit}) r.v(v, X[j & 1], Y[j >> 1 & 1], Z[j >> 2], line.get((j & 1) * .3f + (j >> 1 & 1) * .4f));

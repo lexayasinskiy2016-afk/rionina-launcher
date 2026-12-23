@@ -87,7 +87,7 @@ public class Lumen implements ClientModInitializer {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.world == null) return;
             Modules.HIT_COLOR.update();
-            float d = ctx.tickCounter().getTickDelta(false);
+            float d = dev.lumen.compat.Game.tickDelta(ctx.tickCounter());
             R3 r = new R3(ctx.camera());
             r.capture(ctx.projectionMatrix());
             r.begin();
@@ -106,7 +106,7 @@ public class Lumen implements ClientModInitializer {
                 // надписи меток и таймеров идут через баннер, даже если сам модуль выключен
                 if (m == Pvp.BANNER && !m.enabled) Pvp.BANNER.draw(c, Pvp.BANNER.x(), Pvp.BANNER.y(), dt, false);
                 if (!m.enabled) continue;
-                m.render2D(c, tick.getTickDelta(false));
+                m.render2D(c, dev.lumen.compat.Game.tickDelta(tick));
                 if (m instanceof HudModule h) h.draw(c, h.x(), h.y(), dt, false);
             }
         });
