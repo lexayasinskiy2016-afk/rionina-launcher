@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"lumen-test","version":"1","name":"Lumen Smoke Test","environment":"client","entrypoints":{"fabric-client-gametest":["dev.lumen.smoke.SmokeTest"]}}

@@ -43,7 +43,8 @@ dependencies {
 }
 
 // Проверка в настоящем клиенте со скриншотами: ./gradlew runClientGameTest
-if (isMain) fabricApi {
+def smoke = project.hasProperty('smoke')
+if (isMain || smoke) fabricApi {
     configureTests {
         createSourceSet = true
         modId = 'lumen-test'
@@ -64,3 +65,9 @@ java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaV
 
 // Проверочный запуск игры: ./gradlew runClient -Pmc=1.21.3 -Paudit
 if (project.hasProperty('audit')) loom { runs { client { vmArg '-Dlumen.audit=true' } } }
+
+// Короткая проверка в мире для любой версии: ./gradlew runClientGameTest -Pmc=<версия> -Psmoke
+if (smoke) {
+    sourceSets.gametest.java.srcDirs = ['src/smoke/java']
+    sourceSets.gametest.resources.srcDirs = ['src/smoke/resources']
+}
