@@ -53,7 +53,7 @@ jobs:
       - name: Проверка в мире (все функции включены)
         run: |
           if grep -q '^smoke=false' versions/${{ matrix.mc }}.properties; then echo "для этой версии нет"; exit 0; fi
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-daemon -Pmc=${{ matrix.mc }} -PlumenSmoke 2>-Psmoke 2>&11 | tee smoke.log || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-daemon -Pmc=${{ matrix.mc }} -PlumenSmoke 2>&1 | tee smoke.log || true
           grep -E "LUMEN SMOKE OK|Exception|Error|FAILED" smoke.log | grep -v "ALSA\|OpenAL\|Realms\|flite\|Narrator" | head -60
           # скриншоты — в отдельную ветку, чтобы их можно было посмотреть
           mkdir -p /tmp/shots && find . -name '*smoke-*.png' -exec cp {} /tmp/shots/ \; ; ls /tmp/shots
